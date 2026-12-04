@@ -1,0 +1,9 @@
+dataset: stores
+file: stores.csv
+description: The store list every other feed refers to.
+columns:
+  store_id: {type: string, required: true}
+  store_name: {type: string, required: true}
+  region: {type: string, required: true}
+unique: [store_id]
+row_count: {min: 20}

@@ -1,0 +1,27 @@
+# Tests, then both demo deliveries: the good one must publish and the bad one must be blocked. Synthetic data only.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pytest
+      - run: python demo/make_data.py
+      - run: python -m pytest -q
+      - name: The good delivery publishes
+        run: python -m dqc.run contracts demo/good --as-of 2026-12-04
+      - name: The bad delivery is blocked
+        run: |
+          if python -m dqc.run contracts demo/bad --as-of 2026-12-04; then echo "the bad delivery wasn't blocked"; exit 1; fi
+          cat alerts/bad-2026-12-04.md

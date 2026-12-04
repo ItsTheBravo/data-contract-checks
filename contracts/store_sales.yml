@@ -1,0 +1,19 @@
+dataset: store_sales
+file: store_sales.csv
+description: Weekly sales per store and product, as the retailer's feed delivers them.
+columns:
+  store_id: {type: string, required: true}
+  week_start: {type: date, required: true}
+  product_id: {type: string, required: true}
+  units: {type: integer, required: true, min: 0}
+  value_eur: {type: number, required: true, min: 0}
+unique: [store_id, week_start, product_id]
+freshness: {column: week_start, max_age_days: 9}
+row_count: {min: 1000, by: week_start, latest_vs_previous_min_pct: 90}
+references:
+  - {column: store_id, dataset: stores, key: store_id}
+reconcile:
+  - name: sales value matches the feed's control total
+    sum: value_eur
+    against: {dataset: control_totals, column: value_eur, where: {dataset_name: store_sales}}
+    tolerance_pct: 0.5

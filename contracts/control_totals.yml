@@ -1,0 +1,7 @@
+dataset: control_totals
+file: control_totals.csv
+description: The totals the sender states for each delivery, to reconcile against.
+columns:
+  dataset_name: {type: string, required: true}
+  value_eur: {type: number, required: true, min: 0}
+row_count: {min: 1}
